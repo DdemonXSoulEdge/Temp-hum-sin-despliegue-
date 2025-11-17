@@ -1,0 +1,19 @@
+push_master_to_github:
+    stage: deploy
+    image: ${CI_DOCKER_REGISTRY}/esp32-ci-env
+    tags:
+        - build
+    only:
+        refs:
+            - master
+            - idf
+    when: on_success
+    variables:
+        GIT_STRATEGY: clone
+    script:
+        - curl -sSL ${CIT_LOADER_URL} | sh
+        - source citools/import_functions
+        - cit_add_ssh_key "${GH_PUSH_KEY}"
+        - git remote remove github || true
+        - git remote add github ${GH_PUSH_REPO}
+        - git push github HEAD:${CI_COMMIT_REF_NAME}
